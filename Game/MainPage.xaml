@@ -1,0 +1,221 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Game.ViewModels"
+             xmlns:models="clr-namespace:Game.Models"
+             x:Class="Game.MainPage"
+             x:DataType="vm:GameViewModel"
+             Title="Быки и Коровы">
+
+    <ContentPage.Resources>
+        <Style x:Key="TitleStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="TextColor" Value="#2E7D32" />
+            <Setter Property="Margin" Value="0,20,0,10" />
+        </Style>
+        
+        <Style x:Key="StatusStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="TextColor" Value="#1976D2" />
+            <Setter Property="Margin" Value="0,10" />
+        </Style>
+        
+        <Style x:Key="TimerStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="TextColor" Value="#D32F2F" />
+            <Setter Property="Margin" Value="0,5" />
+        </Style>
+        
+        <Style x:Key="GameButtonStyle" TargetType="Button">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Padding" Value="20,10" />
+            <Setter Property="Margin" Value="5" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        
+        <Style x:Key="StartButtonStyle" TargetType="Button" BasedOn="{StaticResource GameButtonStyle}">
+            <Setter Property="BackgroundColor" Value="#4CAF50" />
+            <Setter Property="TextColor" Value="White" />
+        </Style>
+        
+        <Style x:Key="GuessButtonStyle" TargetType="Button" BasedOn="{StaticResource GameButtonStyle}">
+            <Setter Property="BackgroundColor" Value="#2196F3" />
+            <Setter Property="TextColor" Value="White" />
+        </Style>
+        
+        <Style x:Key="NewGameButtonStyle" TargetType="Button" BasedOn="{StaticResource GameButtonStyle}">
+            <Setter Property="BackgroundColor" Value="#FF9800" />
+            <Setter Property="TextColor" Value="White" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            
+            <Label Text="Быки и Коровы" 
+                   Style="{StaticResource TitleStyle}" />
+            
+            <!-- Настройки времени -->
+            <Frame BackgroundColor="#F5F5F5" 
+                   CornerRadius="10" 
+                   Padding="15" 
+                   Margin="0,10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Время на игру:" 
+                           FontSize="16" 
+                           FontAttributes="Bold" />
+                    <Grid ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto">
+                        <Button Grid.Column="0" 
+                                Text="2 мин" 
+                                Command="{Binding SetTimeLimitCommand}"
+                                CommandParameter="00:02:00"
+                                Style="{StaticResource GameButtonStyle}"
+                                BackgroundColor="#E0E0E0"
+                                TextColor="Black" />
+                        <Button Grid.Column="1" 
+                                Text="5 мин" 
+                                Command="{Binding SetTimeLimitCommand}"
+                                CommandParameter="00:05:00"
+                                Style="{StaticResource GameButtonStyle}"
+                                BackgroundColor="#E0E0E0"
+                                TextColor="Black" />
+                        <Button Grid.Column="2" 
+                                Text="10 мин" 
+                                Command="{Binding SetTimeLimitCommand}"
+                                CommandParameter="00:10:00"
+                                Style="{StaticResource GameButtonStyle}"
+                                BackgroundColor="#E0E0E0"
+                                TextColor="Black" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+            
+            <!-- Таймер и прогресс -->
+            <Frame BackgroundColor="#FFF3E0" 
+                   CornerRadius="10" 
+                   Padding="15" 
+                   IsVisible="{Binding IsGameActive}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Оставшееся время:" 
+                           FontSize="16" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center" />
+                    <Label Text="{Binding TimeDisplay}" 
+                           Style="{StaticResource TimerStyle}" />
+                    <ProgressBar Progress="{Binding ProgressValue, Converter={StaticResource ProgressConverter}}" 
+                                 ProgressColor="#FF5722" 
+                                 BackgroundColor="#E0E0E0" 
+                                 HeightRequest="8" />
+                </VerticalStackLayout>
+            </Frame>
+            
+            <!-- Статус игры -->
+            <Label Text="{Binding StatusMessage}" 
+                   Style="{StaticResource StatusStyle}" />
+            
+            <!-- Поле ввода -->
+            <Frame BackgroundColor="#E3F2FD" 
+                   CornerRadius="10" 
+                   Padding="15" 
+                   IsVisible="{Binding IsGameActive}">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Введите ваше предположение:" 
+                           FontSize="16" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center" />
+                    <Entry Text="{Binding CurrentGuess}" 
+                           Placeholder="1234" 
+                           MaxLength="4" 
+                           Keyboard="Numeric" 
+                           FontSize="20" 
+                           HorizontalOptions="Center" 
+                           WidthRequest="150" />
+                    <Button Text="Проверить" 
+                            Command="{Binding MakeGuessCommand}"
+                            CommandParameter="{Binding CurrentGuess}"
+                            Style="{StaticResource GuessButtonStyle}"
+                            HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Frame>
+            
+            <!-- Кнопки управления -->
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
+                <Button Text="Новая игра" 
+                        Command="{Binding NewGameCommand}"
+                        Style="{StaticResource NewGameButtonStyle}" />
+                <Button Text="Начать игру" 
+                        Command="{Binding StartGameCommand}"
+                        Style="{StaticResource StartButtonStyle}"
+                        IsVisible="{Binding IsGameActive, Converter={StaticResource InvertedBoolConverter}}" />
+            </HorizontalStackLayout>
+            
+            <!-- История попыток -->
+            <Frame BackgroundColor="#F8F9FA" 
+                   CornerRadius="10" 
+                   Padding="15" 
+                   IsVisible="{Binding IsGameActive}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="История попыток:" 
+                           FontSize="16" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center" />
+                    <CollectionView ItemsSource="{Binding GuessHistory}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:GuessResult">
+                                <Grid ColumnDefinitions="*,Auto,Auto" 
+                                      Padding="10,5" 
+                                      BackgroundColor="White" 
+                                      Margin="0,2">
+                                    <Label Grid.Column="0" 
+                                           Text="{Binding Guess}" 
+                                           FontSize="18" 
+                                           FontAttributes="Bold" 
+                                           VerticalOptions="Center" />
+                                    <Label Grid.Column="1" 
+                                           Text="{Binding ResultText}" 
+                                           FontSize="16" 
+                                           TextColor="#1976D2" 
+                                           VerticalOptions="Center" 
+                                           Margin="10,0" />
+                                    <Label Grid.Column="2" 
+                                           Text="{Binding GuessNumber, StringFormat='#{0}'}" 
+                                           FontSize="14" 
+                                           TextColor="#666" 
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Frame>
+            
+            <!-- Правила игры -->
+            <Frame BackgroundColor="#E8F5E8" 
+                   CornerRadius="10" 
+                   Padding="15" 
+                   IsVisible="{Binding IsGameActive, Converter={StaticResource InvertedBoolConverter}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Правила игры:" 
+                           FontSize="16" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center" />
+                    <Label Text="• Компьютер загадал 4-значное число с разными цифрами" 
+                           FontSize="14" />
+                    <Label Text="• Бык (Б) - правильная цифра на правильном месте" 
+                           FontSize="14" />
+                    <Label Text="• Корова (К) - правильная цифра на неправильном месте" 
+                           FontSize="14" />
+                    <Label Text="• У вас есть ограниченное время на разгадывание" 
+                           FontSize="14" />
+                </VerticalStackLayout>
+            </Frame>
+            
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
